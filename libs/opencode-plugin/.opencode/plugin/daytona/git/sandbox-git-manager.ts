@@ -25,6 +25,7 @@ export class DaytonaSandboxGitManager {
       await this.sandbox.process.executeCommand('git config user.name "Daytona Sandbox"', this.repoPath)
       logger.info(`Initialized git repo in sandbox at ${this.repoPath}`)
     }
+    await this.sandbox.process.executeCommand('git config receive.denyCurrentBranch updateInstead', this.repoPath)
   }
 
   async autoCommit(): Promise<boolean> {
