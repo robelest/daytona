@@ -19,6 +19,12 @@ function execCommand(cmd: string, options: any = {}): ExecResult {
       stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf8',
       ...options,
+      env: {
+        ...process.env,
+        ...(options.env ?? {}),
+        GIT_SSH_COMMAND:
+          options.env?.GIT_SSH_COMMAND ?? process.env.GIT_SSH_COMMAND ?? 'ssh -o StrictHostKeyChecking=accept-new',
+      },
     }) as unknown as string
     return { ok: true, stdout: stdout ?? '', stderr: '', status: 0 }
   } catch (err: any) {
@@ -187,6 +193,7 @@ export class HostGitManager {
             attempts++
             if (attempts >= 3) {
               logger.error(`Error pushing to ${remoteName} after 3 attempts: ${e}`)
+              throw e
             } else {
               logger.warn(`Push attempt ${attempts} failed, retrying...`)
             }
@@ -276,6 +283,7 @@ export class HostGitManager {
           attempts++
           if (attempts >= 3) {
             logger.error(`Error pushing to sandbox after 3 attempts: ${e}`)
+            throw e
           } else {
             logger.warn(`Push attempt ${attempts} failed, retrying...`)
           }
